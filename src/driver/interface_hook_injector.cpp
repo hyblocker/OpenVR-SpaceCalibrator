@@ -1,6 +1,7 @@
 #include "interface_hook_injector.h"
 #include "hooking.h"
 #include "tracked_device_provider.h"
+#include <fmt/format.h>
 
 namespace hooking {
 
@@ -8,38 +9,48 @@ static spacecal::ServerTrackedDeviceProvider* g_mainDriver = nullptr;
 
 static Hook<void* (*)(vr::IVRDriverContext*, const char*, vr::EVRInitError*)>
     GetGenericInterfaceHook("IVRDriverContext::GetGenericInterface");
-static Hook<void (*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t&, uint32_t)>
+static Hook<void (*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t*, uint32_t)>
     TrackedDevicePoseUpdatedHook005("IVRServerDriverHost005::TrackedDevicePoseUpdated");
-static Hook<void (*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t&, uint32_t)>
+static Hook<void (*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t*, uint32_t)>
     TrackedDevicePoseUpdatedHook006("IVRServerDriverHost006::TrackedDevicePoseUpdated");
 
 static void DetourTrackedDevicePoseUpdated005(vr::IVRServerDriverHost* _this, uint32_t unWhichDevice, const vr::DriverPose_t* newPose, uint32_t unPoseStructSize)
 {
-    // LOG_HOOKING_DEBUG("ServerTrackedDeviceProvider::DetourTrackedDevicePoseUpdated_005({})", unWhichDevice);
     const vr::DriverPose_t* pNewPose = newPose; // somehow newPose is nullptr sometimes??????
     if (pNewPose && unPoseStructSize == sizeof(vr::DriverPose_t)) {
         vr::DriverPose_t pose = *newPose;
-        if (g_mainDriver->HandleDevicePoseUpdated(unWhichDevice, pose)) {
-            TrackedDevicePoseUpdatedHook005.originalFunc(_this, unWhichDevice, pose, unPoseStructSize);
-        }
+        g_mainDriver->HandleDevicePoseUpdated(unWhichDevice, pose);
+        TrackedDevicePoseUpdatedHook005.originalFunc(_this, unWhichDevice, &pose, unPoseStructSize);
     } else {
-        if (newPose)
-            TrackedDevicePoseUpdatedHook005.originalFunc(_this, unWhichDevice, *newPose, unPoseStructSize);
+        LOG_HOOKING_WARN(
+            "ServerTrackedDeviceProvider::DetourTrackedDevicePoseUpdated_005(this={}, unWhichDevice={}, newPose={}, unPoseStructSize={}, driver={})",
+            fmt::ptr(_this),
+            unWhichDevice,
+            fmt::ptr(newPose),
+            unPoseStructSize,
+            fmt::ptr(g_mainDriver));
+
+        TrackedDevicePoseUpdatedHook005.originalFunc(_this, unWhichDevice, newPose, unPoseStructSize);
     }
 }
 
 static void DetourTrackedDevicePoseUpdated006(vr::IVRServerDriverHost* _this, uint32_t unWhichDevice, const vr::DriverPose_t* newPose, uint32_t unPoseStructSize)
 {
-    // LOG_HOOKING_DEBUG("ServerTrackedDeviceProvider::DetourTrackedDevicePoseUpdated_006({})", unWhichDevice);
     const vr::DriverPose_t* pNewPose = newPose; // somehow newPose is nullptr sometimes??????
     if (pNewPose && unPoseStructSize == sizeof(vr::DriverPose_t)) {
         vr::DriverPose_t pose = *newPose;
-        if (g_mainDriver->HandleDevicePoseUpdated(unWhichDevice, pose)) {
-            TrackedDevicePoseUpdatedHook006.originalFunc(_this, unWhichDevice, pose, unPoseStructSize);
-        }
+        g_mainDriver->HandleDevicePoseUpdated(unWhichDevice, pose);
+        TrackedDevicePoseUpdatedHook006.originalFunc(_this, unWhichDevice, &pose, unPoseStructSize);
     } else {
-        if (newPose)
-            TrackedDevicePoseUpdatedHook006.originalFunc(_this, unWhichDevice, *newPose, unPoseStructSize);
+        LOG_HOOKING_WARN(
+            "ServerTrackedDeviceProvider::DetourTrackedDevicePoseUpdated_006(this={}, unWhichDevice={}, newPose={}, unPoseStructSize={}, driver={})",
+            fmt::ptr(_this),
+            unWhichDevice,
+            fmt::ptr(newPose),
+            unPoseStructSize,
+            fmt::ptr(g_mainDriver));
+
+        TrackedDevicePoseUpdatedHook006.originalFunc(_this, unWhichDevice, newPose, unPoseStructSize);
     }
 }
 
