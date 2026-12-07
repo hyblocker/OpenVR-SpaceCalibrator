@@ -145,6 +145,8 @@ enum VD_HmdModel {
     VD_HmdModel_Pico4Ultra,
     VD_HmdModel_SamsungMoohan,
     VD_HmdModel_PlayForDreamMR,
+    VD_HmdModel_SteamFrame,
+    VD_HmdModel_XRealAura,
     VD_HmdModel_Count,
 };
 

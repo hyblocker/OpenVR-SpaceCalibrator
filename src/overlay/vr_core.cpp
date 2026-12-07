@@ -39,6 +39,8 @@ constexpr const char* k_VIRTUAL_DESKTOP_HMD_NAMES[] = {
     "virtual_desktop_hmd_pico_4_ultra",
     "virtual_desktop_hmd_samsung_galaxy_xr",
     "virtual_desktop_hmd_play_for_dream_mr",
+    "virtual_desktop_hmd_steam_frame",
+    "virtual_desktop_hmd_xreal_aura",
 };
 
 constexpr const char* k_VIRTUAL_DESKTOP_SERIAL_NUMBER = "1PASH5D1P17365";

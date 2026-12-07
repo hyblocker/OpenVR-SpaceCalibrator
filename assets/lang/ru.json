@@ -85,6 +85,8 @@
   "virtual_desktop_hmd_pico_4_ultra": "Pico 4 Ultra",
   "virtual_desktop_hmd_samsung_galaxy_xr": "Samsung Galaxy XR",
   "virtual_desktop_hmd_play_for_dream_mr": "Play For Dream MR",
+  "virtual_desktop_hmd_steam_frame": "Steam Frame",
+  "virtual_desktop_hmd_xreal_aura": "XReal Aura",
 
   /* vertical tabs on the left */
   "tab_page_calibration": "Калибровка",
