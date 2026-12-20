@@ -170,7 +170,7 @@ if(UNIX AND NOT APPLE)
 endif()
 
 if (WIN32)
-    set_target_properties(SpaceCalibratorOverlay PROPERTIES LINK_FLAGS "/SUBSYSTEM:WINDOWS")
+    set_target_properties(SpaceCalibratorDriver PROPERTIES LINK_FLAGS "/SUBSYSTEM:WINDOWS")
 endif()
 
 # Copy driver assets to output folder

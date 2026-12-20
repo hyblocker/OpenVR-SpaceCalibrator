@@ -503,7 +503,7 @@ void Window::RunLoop()
             m_graphicsContext->renderDrawData(ImGui::GetDrawData(), ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
             m_graphicsContext->present(m_windowWidth, m_windowHeight);
 
-            // update vr dashboard if viisble
+            // update vr dashboard if visible
             if (dashboardVisible) {
                 vr::Texture_t vrTexture = m_graphicsContext->getVRTexture();
 
