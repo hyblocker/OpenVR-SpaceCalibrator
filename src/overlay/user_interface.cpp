@@ -549,7 +549,7 @@ void addApplyTicks()
 
         ImPlotSpec tagSpec;
         tagSpec.LineColor = ImVec4(0.5f, 0.5f, 1.0f, 1.0f);
-        float lastMouseX = (float)ImPlot::GetPlotMousePos().x;
+        double lastMouseX = ImPlot::GetPlotMousePos().x;
         ImPlot::PlotInfLines("##TagLine", &lastMouseX, 1, tagSpec);
         g_PlotUiState.wasHoveredThisFrame = true;
     }
