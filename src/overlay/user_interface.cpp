@@ -843,7 +843,11 @@ void page_calibration(double currentTime)
 
             auto hmdMeta = VRState::getInstance()->getHmdMeta();
             if ((g_state.bIsSettingsAdvanced && !g_state.bIgnoreStageTrackingWarning) && hmdMeta.isVirtualDesktopAvailable && /* VRState::getInstance()->isHmdVirtualDesktop() && */ !hmdMeta.VD_stageTrackingEnabled) {
-                if (hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_OculusGo || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_OculusQuest || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_OculusQuest2 || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_MetaQuestPro || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_MetaQuest3 || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_MetaQuest3S) {
+                // clang-format off
+                if (hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_OculusGo || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_OculusQuest || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_OculusQuest2 ||
+                    hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_MetaQuestPro || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_MetaQuest3 || hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_MetaQuest3S ||
+                    hmdMeta.VD_hmdModel == ipc::protocol::VD_HmdModel_SamsungMoohan) {
+                // clang-format on
 
                     ImGui::BeginCardDanger("calibration_no_stage_tracking");
                     ImGui::TextWrapped(LOCALE_GET("calibration_warning_stage_tracking_disabled").c_str());
