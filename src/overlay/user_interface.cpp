@@ -344,6 +344,12 @@ inline void buildCalibrationCommonControls(spacecal::TrackingSystemCalibration& 
         ImGui::SameLine();
         if (ImGui::IconButton(ICON_MS_EDIT, LOCALE_GET("calibration_action_edit").c_str(), ImVec2(width * scale, ImGui::GetTextLineHeight() * 2))) {
             calibration.state = CalibrationState::EDITING;
+
+            // decompose the quaternion to degrees ONCE to prevent the ui from freaking out
+            Eigen::Vector3d calibratedRotationEuler = calibration.calibratedRotation.toRotationMatrix().canonicalEulerAngles(2, 1, 0) * (180.0 / EIGEN_PI);
+            calibration.editingRotationYawDeg = calibratedRotationEuler(0);
+            calibration.editingRotationPitchDeg = calibratedRotationEuler(1);
+            calibration.editingRotationRollDeg = calibratedRotationEuler(2);
         }
     }
 
@@ -880,20 +886,27 @@ void page_calibration(double currentTime)
                 ImGui::SameLine();
                 ImGui::TextWithWidth(LOCALE_GET("edit_calibration_roll").c_str(), width);
 
-                Eigen::Vector3d calibratedRotationEuler = calibration.calibratedRotation.toRotationMatrix().canonicalEulerAngles(2, 1, 0) * (180.0 / EIGEN_PI);
-
                 ImGui::PushItemWidth(widthF);
-                bNeedsToUpdateCalibration = bNeedsToUpdateCalibration || ImGui::InputDouble("##Yaw", &calibratedRotationEuler(1), 0.1, 1.0, "%.8f");
+                bNeedsToUpdateCalibration = bNeedsToUpdateCalibration || ImGui::InputDouble("##Yaw", &calibration.editingRotationYawDeg, 0.1, 1.0, "%.8f");
                 ImGui::SameLine();
-                bNeedsToUpdateCalibration = bNeedsToUpdateCalibration || ImGui::InputDouble("##Pitch", &calibratedRotationEuler(2), 0.1, 1.0, "%.8f");
+                bNeedsToUpdateCalibration = bNeedsToUpdateCalibration || ImGui::InputDouble("##Pitch", &calibration.editingRotationPitchDeg, 0.1, 1.0, "%.8f");
                 ImGui::SameLine();
-                bNeedsToUpdateCalibration = bNeedsToUpdateCalibration || ImGui::InputDouble("##Roll", &calibratedRotationEuler(0), 0.1, 1.0, "%.8f");
+                bNeedsToUpdateCalibration = bNeedsToUpdateCalibration || ImGui::InputDouble("##Roll", &calibration.editingRotationRollDeg, 0.1, 1.0, "%.8f");
 
-                double rollRad = calibratedRotationEuler(0) * (EIGEN_PI / 180.0);
-                double pitchRad = calibratedRotationEuler(2) * (EIGEN_PI / 180.0);
-                double yawRad = calibratedRotationEuler(1) * (EIGEN_PI / 180.0);
+                if (bNeedsToUpdateCalibration) {
+                    // convert back to radians and commit the quaternion back
+                    double yawRad = calibration.editingRotationYawDeg * (EIGEN_PI / 180.0);
+                    double pitchRad = calibration.editingRotationPitchDeg * (EIGEN_PI / 180.0);
+                    double rollRad = calibration.editingRotationRollDeg * (EIGEN_PI / 180.0);
 
-                calibration.calibratedRotation = (Eigen::AngleAxisd(yawRad, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(pitchRad, Eigen::Vector3d::UnitY()) * Eigen::AngleAxisd(rollRad, Eigen::Vector3d::UnitX())).normalized();
+                    // clang-format off
+                    calibration.calibratedRotation =
+                        (Eigen::AngleAxisd(yawRad, Eigen::Vector3d::UnitZ()) *
+                        Eigen::AngleAxisd(pitchRad, Eigen::Vector3d::UnitY()) *
+                        Eigen::AngleAxisd(rollRad, Eigen::Vector3d::UnitX())
+                    ).normalized();
+                    // clang-format on
+                }
 
                 ImGui::TextHeading(LOCALE_GET("edit_calibration_position").c_str());
 
