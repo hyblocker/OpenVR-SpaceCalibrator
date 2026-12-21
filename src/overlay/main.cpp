@@ -13,6 +13,7 @@
 #include "crash_handler.h"
 #if OS_WINDOWS
 #include <windows.h>
+#include <processthreadsapi.h>
 #endif
 // clang-format on
 
@@ -113,6 +114,26 @@ int entry_point(int argc, char* argv[])
         LOG_FATAL("Failed to create native window");
         return -1;
     }
+
+#if OS_WINDOWS
+    // disable process throttling to make spacecal work better as a background vr utility app
+    // https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessinformation
+    BOOL bPowerSuccess = false;
+    PROCESS_POWER_THROTTLING_STATE PowerThrottling = {
+        .Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+        // disable throttling and re-enable high res timers
+        .ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
+        .StateMask =  0,
+    };
+    bPowerSuccess = SetProcessInformation(GetCurrentProcess(),
+        ProcessPowerThrottling,
+        &PowerThrottling,
+        sizeof(PowerThrottling));
+
+    if (!bPowerSuccess) {
+        LOG_WARN("Failed to disable power throttling! Space Calibrator may be less responsive...");
+    }
+#endif // OS_WINDOWS
 
     // init calibration manager or else instance will be nullptr
     spacecal::CalibrationManager* pCalibrationManager = new spacecal::CalibrationManager;
