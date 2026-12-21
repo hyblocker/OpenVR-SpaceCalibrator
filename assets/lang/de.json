@@ -143,8 +143,6 @@
   "settings_title": "Einstellungen",
   "settings_advanced": "Erweiterte Einstellungen",
   "settings_advanced_description": "Zeigt zusätzliche Einstellungen und Steuerelemente zur Feinabstimmung für erfahrene Nutzer an.",
-  "settings_calibrate_motion_vectors": "Bewegungsvektoren kalibrieren",
-  "settings_calibrate_motion_vectors_description": "Verbessert die Bewegungsvorhersage für ein direkteres Tracking. Kann sich auf physikintensive Spiele auswirken.",
   "settings_autofix_playspace_jumps": "Spielflächen-Sprünge automatisch korrigieren",
   "settings_autofix_playspace_jumps_description": "Versucht plötzliche Sprünge beim Spielflächen-Tracking automatisch zu erkennen und zu korrigieren.",
   "settings_enforce_minimum_rotation_variance": "Minimale Rotationsvarianz erzwingen",

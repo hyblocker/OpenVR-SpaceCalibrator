@@ -143,8 +143,6 @@
   "settings_title": "Ustawienia",
   "settings_advanced": "Ustawienia zaawansoowane",
   "settings_advanced_description": "Pokazuje dodatkowe ustawienia i opcje precyzyjnej regulacji dla zaawansowanych użytkowników.",
-  "settings_calibrate_motion_vectors": "Kalibruj wektory ruchu",
-  "settings_calibrate_motion_vectors_description": "Poprawia przewidywanie ruchu, zapewniając bardziej responsywne śledzenie. Może wpływać na gry wymagającej dużej wydajności fizyki.",
   "settings_autofix_playspace_jumps": "Automatycznie koryguj przeskoki przestrzeni gry",
   "settings_autofix_playspace_jumps_description": "Próbuje automatycznie wykrywać i korygować nagłe przeskoki w śledzeniu przestrzeni gry.",
   "settings_enforce_minimum_rotation_variance": "Wymuszaj minimalną wariancję rotacji",

@@ -143,8 +143,6 @@
   "settings_title": "Innstillinger",
   "settings_advanced": "Avanserte innstillinger",
   "settings_advanced_description": "Viser avanserte innstillinger og finjustering for erfarne brukere.",
-  "settings_calibrate_motion_vectors": "Kalibrer bevegelsesvektorer",
-  "settings_calibrate_motion_vectors_description": "Gir bedre bevegelsesforutsigbarhet for raskere sporing. Kan påvirke spill med mye fysikk.",
   "settings_autofix_playspace_jumps": "Autokorriger hopp i spilleområdet",
   "settings_autofix_playspace_jumps_description": "Prøver å automatisk finne og rette opp plutselige hopp i sporing av spilleområdet.",
   "settings_enforce_minimum_rotation_variance": "Tving minimum rotasjonsvarians",

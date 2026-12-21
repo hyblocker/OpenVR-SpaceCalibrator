@@ -183,7 +183,7 @@ public:
     FLAG(lerpCalibrations, 0b00000010)
     FLAG(hideContinuousTracker, 0b00000100)
     FLAG(relativeCoordSystem, 0b00001000) // the calibration values are interpreted as relative to the hmd if this is set
-    FLAG(calibrateMotionVecs, 0b00010000) // the calibration will be applied to velocity, angular velocity, acceleration and angular acceleration as well for improved accuracy
+    // FLAG(calibrateMotionVecs, 0b00010000) // DEPRECATED :: the calibration will be applied to velocity, angular velocity, acceleration and angular acceleration as well for improved accuracy - now done universally
 #undef FLAG
 };
 

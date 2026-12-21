@@ -159,8 +159,6 @@
   "settings_title": "Beállítások",
   "settings_advanced": "Haladó beállítások",
   "settings_advanced_description": "További beállítások és finomhangolási lehetőségek megjelenítése tapasztalt felhasználók számára.",
-  "settings_calibrate_motion_vectors": "Mozgásvektorok igazítása",
-  "settings_calibrate_motion_vectors_description": "Javítja a mozgásjóslást a közvetlenebb követés érdekében. Hatással lehet a fizika-alapú játékokra.",
   "settings_autofix_playspace_jumps": "Játéktér-ugrások automatikus korrigálása",
   "settings_autofix_playspace_jumps_description": "Megkísérli a játéktér hirtelen elmozdulásainak észlelését és kijavítását.",
   "settings_enforce_minimum_rotation_variance": "Minimális forgási eltérés megkövetelése",

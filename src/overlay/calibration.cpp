@@ -1299,7 +1299,6 @@ void TrackingSystemCalibration::resetCalibrationForDevice(const vr::TrackedDevic
     args.unRelativeTargetOpenvrDeviceId = vr::k_unTrackedDeviceIndexInvalid;
     args.enabled(false);
     args.relativeCoordSystem(false);
-    args.calibrateMotionVecs(true);
     args.translation = posOrigin;
     args.rotation = identityQuat;
     args.scale = 1.0;
@@ -1366,7 +1365,6 @@ void TrackingSystemCalibration::apply()
 
             // for relative calibrations
             args.relativeCoordSystem(isContinuousCalibration() && isRelativeCalibration);
-            args.calibrateMotionVecs(calibrateMotionVectors);
             args.unRelativeReferenceOpenvrDeviceId = referenceDevice.deviceId;
             args.unRelativeTargetOpenvrDeviceId = targetDevice.deviceId;
 
@@ -1574,7 +1572,6 @@ bool CalibrationManager::loadConfig()
         }
         this->m_calibrations[i].hideContinuousTracker = pConfig->calibrations[i].continuous.hide_reference_tracker;
 
-        this->m_calibrations[i].calibrateMotionVectors = pConfig->calibrations[i].calibrate_motion_vectors;
         this->m_calibrations[i].autoFixPlayspaceJumps = pConfig->calibrations[i].attempt_auto_fix_playspace_jumps;
         this->m_calibrations[i].enforceMinimumRotationVariance = pConfig->calibrations[i].enforce_minimum_rotation_variance;
     }
@@ -1622,7 +1619,6 @@ void CalibrationManager::saveConfig() const
         pConfig->calibrations[i].continuous.is_active = this->m_calibrations[i].isContinuousCalibration();
         pConfig->calibrations[i].continuous.hide_reference_tracker = this->m_calibrations[i].hideContinuousTracker;
 
-        pConfig->calibrations[i].calibrate_motion_vectors = this->m_calibrations[i].calibrateMotionVectors;
         pConfig->calibrations[i].attempt_auto_fix_playspace_jumps = this->m_calibrations[i].autoFixPlayspaceJumps;
         pConfig->calibrations[i].enforce_minimum_rotation_variance = this->m_calibrations[i].enforceMinimumRotationVariance;
     }

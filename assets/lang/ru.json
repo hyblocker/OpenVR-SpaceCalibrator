@@ -143,8 +143,6 @@
   "settings_title": "Настройки",
   "settings_advanced": "Расширенные настройки",
   "settings_advanced_description": "Показывает дополнительные настройки и параметры для продвинутых пользователей.",
-  "settings_calibrate_motion_vectors": "Калибровать векторы движения",
-  "settings_calibrate_motion_vectors_description": "Улучшает предсказание движений для более отзывчивого трекинга. Может повлиять на игры с тяжёлой физикой.",
   "settings_autofix_playspace_jumps": "Автоисправление скачков игровой зоны",
   "settings_autofix_playspace_jumps_description": "Пытается автоматически определять и исправлять резкие рывки трекинга игровой зоны.",
   "settings_enforce_minimum_rotation_variance": "Минимальное значение отклонений трекинга",

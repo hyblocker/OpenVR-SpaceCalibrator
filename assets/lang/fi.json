@@ -145,8 +145,6 @@
   "settings_title": "Asetukset",
   "settings_advanced": "Edistyneet asetukset",
   "settings_advanced_description": "Näyttää enemmän asetuksia ja hienosäätöjä tehokäyttäjille.",
-  "settings_calibrate_motion_vectors": "Kalibroi liikevektorit",
-  "settings_calibrate_motion_vectors_description": "Parantaa liikkeen ennakointia ja seurannan reaktiivisuutta nopeisiin liikkeisiin. Saattaa vaikuttaa fysiikka-painoitteisiin peleihin.",
   "settings_autofix_playspace_jumps": "Korjaa pelialue hypyt automaattisesti",
   "settings_autofix_playspace_jumps_description": "Yrittää korjata pelialueen teleporttaus- tai hyppäämisvirheet automaattisesti.",
   "settings_enforce_minimum_rotation_variance": "Pakota minimi kiertopoikkeama",

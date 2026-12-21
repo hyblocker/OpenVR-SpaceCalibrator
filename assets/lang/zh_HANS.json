@@ -143,8 +143,6 @@
   "settings_title": "设置",
   "settings_advanced": "高级设置",
   "settings_advanced_description": "显示面向高级用户的附加设置和微调选项。",
-  "settings_calibrate_motion_vectors": "校准运动矢量",
-  "settings_calibrate_motion_vectors_description": "改善移动预测，使追踪响应更及时。可能会影响物理效果较多的游戏。",
   "settings_autofix_playspace_jumps": "自动修正游玩区域跳变",
   "settings_autofix_playspace_jumps_description": "尝试自动检测并修正游玩区域追踪的突然跳变。",
   "settings_enforce_minimum_rotation_variance": "强制最小旋转变化量",

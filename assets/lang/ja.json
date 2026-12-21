@@ -143,8 +143,6 @@
   "settings_title": "設定",
   "settings_advanced": "詳細設定",
   "settings_advanced_description": "上級者向けの追加の設定や微調整コントロールを表示します。",
-  "settings_calibrate_motion_vectors": "モーションベクターのキャリブレーション",
-  "settings_calibrate_motion_vectors_description": "動きの予測精度を向上させ、トラッキングのレスポンスを高めます。物理演算を多用するゲームに影響を与える場合があります。",
   "settings_autofix_playspace_jumps": "プレイエリアのジャンプを自動修正",
   "settings_autofix_playspace_jumps_description": "プレイエリアのトラッキング中に発生する、突然の座標飛び（ジャンプ）を自動的に検出して修正を試みます。",
   "settings_enforce_minimum_rotation_variance": "最小回転分散を強制",

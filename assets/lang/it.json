@@ -143,8 +143,6 @@
   "settings_title": "Impostazioni",
   "settings_advanced": "Impostazioni avanzate",
   "settings_advanced_description": "Dimostra impostazioni extra e controlli di ritocco per utenti esperti.",
-  "settings_calibrate_motion_vectors": "Calibra vettori di movimento",
-  "settings_calibrate_motion_vectors_description": "Migliora le predizioni di movimento per un tracking più reattivo. Potrebbe influire giochi con fisica abbondante.",
   "settings_autofix_playspace_jumps": "Auto-correggi salti nell'area di gioco",
   "settings_autofix_playspace_jumps_description": "Prova ad individuare automaticamente e correggere salti improvvisi nel tracking dell'area di gioco.",
   "settings_enforce_minimum_rotation_variance": "Imponi minima variazione di rotazioni",

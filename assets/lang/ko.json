@@ -143,8 +143,6 @@
   "settings_title": "설정",
   "settings_advanced": "고급 설정",
   "settings_advanced_description": "숙련된 사용자를 위한 추가 설정과 세부 조정 기능을 표시합니다.",
-  "settings_calibrate_motion_vectors": "모션 벡터 보정",
-  "settings_calibrate_motion_vectors_description": "움직임 예측을 개선하여 추적 반응성을 높입니다. 물리 연산을 많이 사용하는 게임에 영향을 줄 수 있습니다.",
   "settings_autofix_playspace_jumps": "플레이 공간 좌표 튐 자동 수정",
   "settings_autofix_playspace_jumps_description": "플레이 공간 추적 좌표가 갑자기 튀는 현상을 자동으로 감지하고 가능한 경우 바로잡습니다.",
   "settings_enforce_minimum_rotation_variance": "최소 회전 차이 적용",

@@ -143,8 +143,6 @@
   "settings_title": "Ajustes",
   "settings_advanced": "Ajustes avanzados",
   "settings_advanced_description": "Muestra ajustes extra y controles más finos para power users.",
-  "settings_calibrate_motion_vectors": "Calibrar vectores de movimiento",
-  "settings_calibrate_motion_vectors_description": "Mejora la predicción de movimiento para rastreamiento más fluido. Puede afectar a juegos con muchas físicas.",
   "settings_autofix_playspace_jumps": "Auto corregir saltos de espacio de juego",
   "settings_autofix_playspace_jumps_description": "Intenta automáticamente detectar y corregir saltos repentinos en el rastreo del espacio de juego.",
   "settings_enforce_minimum_rotation_variance": "Forzar variación mínima de rotación",

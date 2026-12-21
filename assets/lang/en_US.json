@@ -143,8 +143,6 @@
   "settings_title": "Settings",
   "settings_advanced": "Advanced settings",
   "settings_advanced_description": "Shows extra settings and fine-tuning controls for power users.",
-  "settings_calibrate_motion_vectors": "Calibrate motion vectors",
-  "settings_calibrate_motion_vectors_description": "Improves movement prediction for more responsive tracking. May affect physics-heavy games.",
   "settings_autofix_playspace_jumps": "Auto-correct playspace jumps",
   "settings_autofix_playspace_jumps_description": "Attempts to automatically detect and correct sudden jumps in playspace tracking.",
   "settings_enforce_minimum_rotation_variance": "Enforce minimum rotation variance",
