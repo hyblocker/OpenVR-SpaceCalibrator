@@ -223,6 +223,15 @@ public:
     Eigen::Vector3d calibratedTranslation = Eigen::Vector3d::Zero();
     double calibratedScale = 1.0;
 
+    // relative calibration
+    Eigen::Quaterniond relativeRotation = Eigen::Quaterniond::Identity();
+    Eigen::Vector3d relativeTranslation = Eigen::Vector3d::Zero();
+
+    // for editing
+    double editingRotationYawDeg = 0.0;
+    double editingRotationPitchDeg = 0.0;
+    double editingRotationRollDeg = 0.0;
+
     double wantedUpdateInterval = 1.0;
 
     CalibrationErrorMetrics errorMetrics = {};

@@ -316,10 +316,15 @@ CalibrationError TrackingSystemCalibration::computeCalibrationOneshot(double cur
         // this handles the case of a hmd drifting over time
         // this also handles the case of recentering (eg assume quest + vive trackers, i take headset off to do something, i come back, headset auto recenters invalidating calibration so we must reject the old calibration)
         Eigen::Vector3d _posOffset_temp = Eigen::Vector3d::Zero();
-        validateCalibration(calibratedRotation, calibratedTranslation, m_lastRmsError, _posOffset_temp, isRelativeCalibration);
-
-        // also keep axis variance in sync, we want to compute reality and not the (possibly incorrect) past!
-        m_lastAxisVariance = computeAxisVariance(calibratedRotation, calibratedTranslation, isRelativeCalibration)(1);
+        if (isContinuousCalibration() && isRelativeCalibration) {
+            validateCalibration(relativeRotation, relativeTranslation, m_lastRmsError, _posOffset_temp, true);
+            // also keep axis variance in sync, we want to compute reality and not the (possibly incorrect) past!
+            m_lastAxisVariance = computeAxisVariance(relativeRotation, relativeTranslation, true)(1);
+        } else {
+            validateCalibration(calibratedRotation, calibratedTranslation, m_lastRmsError, _posOffset_temp, false);
+            // also keep axis variance in sync, we want to compute reality and not the (possibly incorrect) past!
+            m_lastAxisVariance = computeAxisVariance(calibratedRotation, calibratedTranslation, false)(1);
+        }
     }
 
     double rmsError = 0.0;
@@ -342,7 +347,11 @@ CalibrationError TrackingSystemCalibration::computeCalibrationOneshot(double cur
         eCalibrationError = CalibrationError::WorseAxisVarianceThanLast;
     }
 
-    if (eCalibrationError == CalibrationError::None && (isContinuousCalibration() && isRelativeCalibration && !makeCalibrationLocal(computedRotation, computedTranslation))) {
+    Eigen::Quaterniond computedRelativeRotation = computedRotation;
+    Eigen::Vector3d computedRelativeTranslation = computedTranslation;
+    bool relativeCalibrationResult = makeCalibrationLocal(computedRelativeRotation, computedRelativeTranslation);
+
+    if (eCalibrationError == CalibrationError::None && (isContinuousCalibration() && isRelativeCalibration && !relativeCalibrationResult)) {
         eCalibrationError = CalibrationError::BadRelativeCalibration;
     }
 
@@ -363,6 +372,8 @@ CalibrationError TrackingSystemCalibration::computeCalibrationOneshot(double cur
         calibrationError = bForceCalibration ? CalibrationError::None : eCalibrationError;
         calibratedRotation = computedRotation;
         calibratedTranslation = computedTranslation;
+        relativeRotation = computedRelativeRotation;
+        relativeTranslation = computedRelativeTranslation;
 
         m_lastRmsError = rmsError;
         m_lastAxisVariance = axisVariance;
@@ -656,8 +667,14 @@ void TrackingSystemCalibration::updateLiveMetrics(double currentTime)
 
     double rmsError = 0.0;
     Eigen::Vector3d posOffset = Eigen::Vector3d::Zero();
-    validateCalibration(calibratedRotation, calibratedTranslation, rmsError, posOffset, isContinuousCalibration() && isRelativeCalibration);
-    double axisVariance = computeAxisVariance(calibratedRotation, calibratedTranslation, isContinuousCalibration() && isRelativeCalibration)(1);
+    double axisVariance = 0.0;
+    if (isContinuousCalibration() && isRelativeCalibration) {
+        validateCalibration(relativeRotation, relativeTranslation, rmsError, posOffset, true);
+        axisVariance = computeAxisVariance(relativeRotation, relativeTranslation, true)(1);
+    } else {
+        validateCalibration(calibratedRotation, calibratedTranslation, rmsError, posOffset, false);
+        axisVariance = computeAxisVariance(calibratedRotation, calibratedTranslation, false)(1);
+    }
 
     errorMetrics.rmsError.push(currentTime, k_METRIC_HISTORY_TIMESPAN, rmsError);
     errorMetrics.axisIndependence.push(currentTime, k_METRIC_HISTORY_TIMESPAN, axisVariance);
@@ -792,6 +809,13 @@ bool TrackingSystemCalibration::checkWorldFromDriverJump()
     calibratedRotation = Eigen::Quaterniond(calib.rotation()).normalized();
     calibratedTranslation = calib.translation();
 
+    // update relative calibration
+    Eigen::Quaterniond computedRelativeRotation = calibratedRotation;
+    Eigen::Vector3d computedRelativeTranslation = calibratedTranslation;
+    bool relativeCalibrationResult = makeCalibrationLocal(computedRelativeRotation, computedRelativeTranslation);
+    relativeRotation = computedRelativeRotation;
+    relativeTranslation = computedRelativeTranslation;
+
     return true;
 }
 
@@ -836,6 +860,8 @@ void TrackingSystemCalibration::clearCurrentCalibration()
     calibratedRotation = Eigen::Quaterniond::Identity();
     calibratedTranslation = Eigen::Vector3d::Zero();
     calibratedScale = 1.0;
+    relativeRotation = Eigen::Quaterniond::Identity();
+    relativeTranslation = Eigen::Vector3d::Zero();
 
     // commit it to show the user that the current calibration got nuked
     apply();
@@ -1359,8 +1385,15 @@ void TrackingSystemCalibration::apply()
             LOG_CALIB_INFO("  applying device [{}]: class: {} connected: {} role: {} tracking: {} model: {} serial: {} idx: {}", i, device.eDeviceClass, device.bIsConnected, device.eControllerRole, device.szTrackingSystemId, device.szModel, device.szSerial, device.dwDeviceIndex);
             args.quirks = ipc::protocol::DeviceQuirks_t::QUIRK_NONE;
 
-            args.translation = eigenAsVrVec3d(calibratedTranslation);
-            args.rotation = eigenAsVrQuat(calibratedRotation);
+            if (isContinuousCalibration() && isRelativeCalibration) {
+                args.translation = eigenAsVrVec3d(relativeTranslation);
+                args.rotation = eigenAsVrQuat(relativeRotation);
+            } else {
+                args.translation = eigenAsVrVec3d(calibratedTranslation);
+                args.rotation = eigenAsVrQuat(calibratedRotation);
+            }
+
+            
             args.scale = calibratedScale;
 
             // for relative calibrations
@@ -1567,6 +1600,17 @@ bool CalibrationManager::loadConfig()
 
         this->m_calibrations[i].calibratedScale = pConfig->calibrations[i].scale;
 
+        // @TODO: commit relative shit
+        this->m_calibrations[i].relativeTranslation.x() = pConfig->calibrations[i].relative_transform.x;
+        this->m_calibrations[i].relativeTranslation.y() = pConfig->calibrations[i].relative_transform.y;
+        this->m_calibrations[i].relativeTranslation.z() = pConfig->calibrations[i].relative_transform.z;
+
+        double rel_rollRad = pConfig->calibrations[i].relative_transform.roll * (EIGEN_PI / 180.0);
+        double rel_pitchRad = pConfig->calibrations[i].relative_transform.pitch * (EIGEN_PI / 180.0);
+        double rel_yawRad = pConfig->calibrations[i].relative_transform.yaw * (EIGEN_PI / 180.0);
+
+        this->m_calibrations[i].relativeRotation = (Eigen::AngleAxisd(rel_yawRad, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(rel_pitchRad, Eigen::Vector3d::UnitY()) * Eigen::AngleAxisd(rel_rollRad, Eigen::Vector3d::UnitX())).normalized();
+
         if (pConfig->calibrations[i].continuous.is_active) {
             this->m_calibrations[i].state = CalibrationState::CONTINUOUS_IDLE;
         }
@@ -1615,6 +1659,15 @@ void CalibrationManager::saveConfig() const
         pConfig->calibrations[i].calibrated_transform.roll = static_cast<float>(euler[2] * 180.0 / EIGEN_PI);
 
         pConfig->calibrations[i].scale = (float)this->m_calibrations[i].calibratedScale;
+
+        pConfig->calibrations[i].relative_transform.x = (float)this->m_calibrations[i].relativeTranslation.x();
+        pConfig->calibrations[i].relative_transform.y = (float)this->m_calibrations[i].relativeTranslation.y();
+        pConfig->calibrations[i].relative_transform.z = (float)this->m_calibrations[i].relativeTranslation.z();
+
+        Eigen::Vector3d rel_euler = this->m_calibrations[i].relativeRotation.toRotationMatrix().canonicalEulerAngles(2, 1, 0);
+        pConfig->calibrations[i].relative_transform.yaw = static_cast<float>(rel_euler[0] * 180.0 / EIGEN_PI);
+        pConfig->calibrations[i].calibrated_transform.pitch = static_cast<float>(rel_euler[1] * 180.0 / EIGEN_PI);
+        pConfig->calibrations[i].relative_transform.roll = static_cast<float>(rel_euler[2] * 180.0 / EIGEN_PI);
 
         pConfig->calibrations[i].continuous.is_active = this->m_calibrations[i].isContinuousCalibration();
         pConfig->calibrations[i].continuous.hide_reference_tracker = this->m_calibrations[i].hideContinuousTracker;
