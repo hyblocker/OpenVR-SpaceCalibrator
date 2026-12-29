@@ -14,6 +14,11 @@ static Hook<void (*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t*
 static Hook<void (*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t*, uint32_t)>
     TrackedDevicePoseUpdatedHook006("IVRServerDriverHost006::TrackedDevicePoseUpdated");
 
+static void* GetWrappedImplementation(void* wrapper)
+{
+    return wrapper ? reinterpret_cast<void**>(wrapper)[1] : nullptr;
+}
+
 static void DetourTrackedDevicePoseUpdated005(vr::IVRServerDriverHost* _this, uint32_t unWhichDevice, const vr::DriverPose_t* newPose, uint32_t unPoseStructSize)
 {
     const vr::DriverPose_t* pNewPose = newPose; // somehow newPose is nullptr sometimes??????
@@ -61,12 +66,29 @@ static void* DetourGetGenericInterface(vr::IVRDriverContext* _this, const char* 
 
     if (std::strcmp("IVRServerDriverHost_005", pchInterfaceVersion) == 0) {
         if (!IHook::Exists(TrackedDevicePoseUpdatedHook005.name)) {
-            TrackedDevicePoseUpdatedHook005.CreateHookInObjectVTable(originalInterface, 1, reinterpret_cast<void*>(&DetourTrackedDevicePoseUpdated005));
+            // IVRServerDriverHost_005 is a compatibility wrapper around the latest
+            // implementation. Its public vtable slot points at a shared forwarding thunk,
+            // so hook the wrapped implementation instead of the shared thunk.
+            if (TrackedDevicePoseUpdatedHook006.HooksSameTarget(GetWrappedImplementation(originalInterface), 1)) {
+                LOG_HOOKING_INFO("Reusing existing pose update hook for {}", TrackedDevicePoseUpdatedHook005.name);
+            } else {
+                TrackedDevicePoseUpdatedHook005.CreateHookInWrappedObjectVTable(
+                    originalInterface,
+                    1,
+                    reinterpret_cast<void*>(&DetourTrackedDevicePoseUpdated005));
+            }
             IHook::Register(&TrackedDevicePoseUpdatedHook005);
         }
     } else if (std::strcmp("IVRServerDriverHost_006", pchInterfaceVersion) == 0) {
         if (!IHook::Exists(TrackedDevicePoseUpdatedHook006.name)) {
-            TrackedDevicePoseUpdatedHook006.CreateHookInObjectVTable(originalInterface, 1, reinterpret_cast<void*>(&DetourTrackedDevicePoseUpdated006));
+            if (TrackedDevicePoseUpdatedHook005.HooksSameTarget(originalInterface, 1)) {
+                LOG_HOOKING_INFO("Reusing existing pose update hook for {}", TrackedDevicePoseUpdatedHook006.name);
+            } else {
+                TrackedDevicePoseUpdatedHook006.CreateHookInObjectVTable(
+                    originalInterface,
+                    1,
+                    reinterpret_cast<void*>(&DetourTrackedDevicePoseUpdated006));
+            }
             IHook::Register(&TrackedDevicePoseUpdatedHook006);
         }
     }
